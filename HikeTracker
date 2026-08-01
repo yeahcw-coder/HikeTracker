@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milford Journal — Family Training Log</title>
+
+<!-- Link preview tags: these only take effect if this file is hosted at its own URL
+     (e.g. GitHub Pages, Netlify). Claude.ai's published-artifact wrapper shows its own
+     preview image regardless of these tags. Replace thumbnail.png below with the
+     absolute URL to wherever you host it, e.g. https://yourname.github.io/hike-tracker/thumbnail.png -->
+<meta property="og:title" content="Milford Journal">
+<meta property="og:description" content="Family training log — track hikes and build fitness for next year's Milford Track trip.">
+<meta property="og:image" content="thumbnail.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Milford Journal">
+<meta name="twitter:description" content="Family training log — track hikes for next year's Milford Track trip.">
+<meta name="twitter:image" content="thumbnail.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #1f2b22;
+    --paper: #f2ede2;
+    --moss: #4a6741;
+    --moss-dark: #33472c;
+    --clay: #b5652f;
+    --gold: #c99a3a;
+    --line: #c9c0ab;
+    --b1: #4a6741;
+    --b2: #b5652f;
+    --b3: #3d6b7a;
+    --m:  #7a4a6b;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  #bgPhoto {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+
+  #bgOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(242,237,226,0.80) 0%, rgba(242,237,226,0.68) 35%, rgba(242,237,226,0.90) 100%);
+  }
+
+  header {
+    padding: 30px 20px 20px;
+    border-bottom: 2px solid var(--ink);
+    background: rgba(242,237,226,0.5);
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--moss-dark);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 2.1rem;
+    margin: 0;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  h1 .accent { color: var(--clay); }
+
+  .subtitle {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #43402f;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .countdown-wrap {
+    margin-top: 18px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    background: rgba(255,253,248,0.85);
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    padding: 10px 18px;
+    box-shadow: 3px 3px 0 rgba(31,43,34,0.1);
+  }
+
+  .countdown-num {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--clay);
+  }
+
+  .countdown-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--moss-dark);
+  }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .panel {
+    background: rgba(255,253,248,0.94);
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 4px 4px 0 rgba(31,43,34,0.1);
+    backdrop-filter: blur(2px);
+  }
+
+  .panel h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    margin: 0 0 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel h2::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--clay);
+    border-radius: 50%;
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  input, select {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 2px;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  input:focus, select:focus { outline: none; border-color: var(--moss); }
+
+  button {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 10px 16px;
+    background: var(--moss);
+    color: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+
+  button:hover { background: var(--moss-dark); }
+  button:active { transform: translateY(1px); }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .member-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #fff;
+    user-select: none;
+  }
+
+  .member-check input {
+    flex: none;
+    min-width: 0;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    accent-color: var(--moss);
+  }
+
+  button.tiny {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+  }
+
+  button.secondary { background: transparent; color: var(--ink); }
+  button.secondary:hover { background: rgba(31,43,34,0.06); }
+
+  /* Bar chart */
+  .chart {
+    padding: 10px 4px 0;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+  }
+
+  .chart-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 14px;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 180px;
+    width: 100%;
+    max-width: 56px;
+    margin: 0 auto;
+  }
+
+  .goal-line {
+    position: absolute;
+    left: 0; right: 0;
+    border-top: 2px dashed var(--gold);
+    z-index: 1;
+  }
+
+  .goal-line span {
+    position: absolute;
+    right: 4px;
+    top: -18px;
+    font-size: 0.62rem;
+    color: var(--gold);
+    background: rgba(255,253,248,0.9);
+    padding: 1px 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .crown {
+    font-size: 1.1rem;
+    height: 22px;
+    line-height: 22px;
+  }
+
+  .bar-count {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    height: 26px;
+    line-height: 26px;
+  }
+
+  .bar-unit {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 0.62rem;
+    margin-left: 2px;
+    color: #6b6353;
+  }
+
+  .bar-hikes {
+    font-size: 0.65rem;
+    color: #8a8271;
+    margin-top: 2px;
+    height: 14px;
+    line-height: 14px;
+  }
+
+  .bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 4px 4px 0 0;
+    border: 1.5px solid var(--ink);
+    border-bottom: none;
+    transition: height 0.5s ease;
+    min-height: 3px;
+  }
+
+  .bar-label {
+    margin-top: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: center;
+    height: 18px;
+    line-height: 18px;
+  }
+
+  .bar-badge {
+    font-size: 0.62rem;
+    color: #6b6353;
+    text-align: center;
+    margin-top: 2px;
+    max-width: 90px;
+    min-height: 28px;
+    line-height: 1.3;
+  }
+
+  .reactions {
+    display: flex;
+    gap: 3px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 90px;
+  }
+
+  .reaction-btn {
+    background: rgba(255,253,248,0.9);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 3px 6px;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+
+  .reaction-btn:hover {
+    background: #fff;
+    transform: scale(1.08);
+  }
+
+  .reaction-btn:active {
+    transform: scale(0.95);
+  }
+
+  .reaction-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--moss-dark);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 24px 10px;
+    color: #6b6353;
+    font-size: 0.85rem;
+  }
+
+  .log-list { max-height: 220px; overflow-y: auto; }
+
+  .log-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 0.82rem;
+    gap: 8px;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .who { font-weight: 600; flex-shrink: 0; }
+  .log-entry .where { color: #6b6353; flex: 1; }
+  .log-entry .km { color: var(--moss-dark); font-weight: 600; flex-shrink: 0; }
+
+  .lock-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--moss-dark);
+    flex-wrap: wrap;
+  }
+
+  .lock-banner input { max-width: 100px; }
+
+  .quote {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--moss-dark);
+    padding: 4px 10px 10px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.7rem;
+    color: #55503f;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 18px;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+
+  .loading { text-align: center; padding: 40px; color: #55503f; }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: #8a8271;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 2px 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { color: var(--clay); }
+</style>
+</head>
+<body>
+
+<svg id="bgPhoto" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde8c8"/>
+      <stop offset="35%" stop-color="#f6c9a0"/>
+      <stop offset="65%" stop-color="#a8d8d8"/>
+      <stop offset="100%" stop-color="#7fb8c9"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f9aa3"/>
+      <stop offset="100%" stop-color="#1c5e6e"/>
+    </linearGradient>
+    <linearGradient id="farMtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fb5a0"/>
+      <stop offset="100%" stop-color="#5f9484"/>
+    </linearGradient>
+    <linearGradient id="midMtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f8f6f"/>
+      <stop offset="100%" stop-color="#2a6b52"/>
+    </linearGradient>
+    <linearGradient id="mitre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f7a5e"/>
+      <stop offset="100%" stop-color="#1f5240"/>
+    </linearGradient>
+    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e8607a"/>
+      <stop offset="25%" stop-color="#eeae4f"/>
+      <stop offset="50%" stop-color="#7fc98a"/>
+      <stop offset="75%" stop-color="#5aa8d8"/>
+      <stop offset="100%" stop-color="#9576c9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sky)"/>
+
+  <!-- sun glow -->
+  <circle cx="620" cy="140" r="55" fill="#ffe9b8" opacity="0.7"/>
+  <circle cx="620" cy="140" r="30" fill="#fff3d0" opacity="0.85"/>
+
+  <!-- soft rainbow arc -->
+  <path d="M60,340 A280,280 0 0,1 620,340" fill="none" stroke="url(#rainbow)" stroke-width="6" opacity="0.55" stroke-linecap="round"/>
+
+  <ellipse cx="150" cy="90" rx="90" ry="18" fill="#fff8ec" opacity="0.6"/>
+  <ellipse cx="460" cy="55" rx="120" ry="20" fill="#fff8ec" opacity="0.5"/>
+  <ellipse cx="720" cy="200" rx="70" ry="14" fill="#fff8ec" opacity="0.4"/>
+
+  <path d="M0,300 L60,240 L130,290 L200,220 L270,280 L340,200 L410,270 L480,210 L560,275 L630,215 L700,270 L800,230 L800,340 L0,340 Z" fill="url(#farMtn)"/>
+
+  <path d="M0,340 L90,250 L150,300 L230,190 L300,270 L380,180 L430,240 L500,160 L560,240 L640,200 L720,260 L800,220 L800,400 L0,400 Z" fill="url(#midMtn)"/>
+  <path d="M230,190 L250,210 L215,225 Z" fill="#f4fbf6" opacity="0.9"/>
+  <path d="M380,180 L400,205 L360,215 Z" fill="#f4fbf6" opacity="0.9"/>
+  <path d="M500,160 L522,188 L480,198 Z" fill="#f4fbf6" opacity="0.9"/>
+
+  <path d="M330,400 L440,150 L560,400 Z" fill="url(#mitre)"/>
+  <path d="M440,150 L470,220 L410,220 Z" fill="#f4fbf6" opacity="0.92"/>
+  <path d="M330,400 L440,150 L470,220 L400,290 L370,400 Z" fill="#173d2f" opacity="0.4"/>
+
+  <path d="M0,400 Q40,385 80,398 T160,392 T240,400 T320,388 T400,398 T480,390 T560,400 T640,392 T720,398 T800,388 L800,430 L0,430 Z" fill="#1f4a35"/>
+
+  <rect x="0" y="420" width="800" height="180" fill="url(#water)"/>
+  <path d="M0,430 Q100,424 200,432 T400,428 T600,434 T800,426 L800,440 L0,440 Z" fill="#4fb3ae" opacity="0.55"/>
+  <path d="M0,460 Q120,452 240,460 T480,456 T720,462 L800,458 L800,470 L0,470 Z" fill="#2d7f82" opacity="0.5"/>
+  <!-- sun glint on water -->
+  <ellipse cx="610" cy="470" rx="60" ry="8" fill="#ffe9b8" opacity="0.4"/>
+  <ellipse cx="600" cy="500" rx="40" ry="6" fill="#ffe9b8" opacity="0.3"/>
+</svg>
+<div id="bgOverlay"></div>
+
+<header>
+  <div class="eyebrow">Family training log</div>
+  <h1><span class="accent">Milford</span> Journal</h1>
+  <div class="subtitle">Every hike logged here builds toward the fitness we'll need on the trail. Tap a reaction below to cheer each other on!</div>
+  <div class="countdown-wrap">
+    <span class="countdown-num" id="countdownNum">–</span>
+    <span class="countdown-label">days to go</span>
+  </div>
+</header>
+
+<main>
+  <div id="app" class="loading">Loading trail data…</div>
+</main>
+
+<footer>Sons can view the chart anytime · only the unlocked owner can log or change hikes · no resets until we're on the trail</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'trail-tally-data-v5';
+const TRIP_DATE = '2027-12-31'; // Milford Track — end of next year
+const DEFAULT_MEMBERS = ['B1', 'B2', 'B3', 'M'];
+const COLORS = { 'B1': 'var(--b1)', 'B2': 'var(--b2)', 'B3': 'var(--b3)', 'M': 'var(--m)' };
+const DEFAULT_GOAL = 100; // total km target before the trip
+const REACTIONS = ['🔥', '💪', '👏', '🎉'];
+
+const QUOTES = [
+  "Every step now is a step you won't feel on the pass later.",
+  "The track doesn't care how you feel — training does.",
+  "Sandflies fear the well-trained.",
+  "Fitness is the one thing you can't rent at Milford Sound.",
+  "Small hikes now, strong legs on Mackinnon Pass."
+];
+
+let state = { members: {}, log: [], startDate: null, pin: null, goal: DEFAULT_GOAL, reactions: {} };
+let unlocked = false;
+
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+function fmtDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function daysUntil(dateStr) {
+  const now = new Date(todayISO() + 'T00:00:00');
+  const target = new Date(dateStr + 'T00:00:00');
+  return Math.max(0, Math.round((target - now) / (1000 * 60 * 60 * 24)));
+}
+
+async function loadState() {
+  try {
+    const res = await window.storage.get(STORE_KEY, true);
+    if (res && res.value) state = JSON.parse(res.value);
+  } catch (e) { /* first run */ }
+
+  if (!state.startDate) state.startDate = todayISO(); // counting starts today, locked in permanently
+  if (!state.goal) state.goal = DEFAULT_GOAL;
+  if (!state.reactions) state.reactions = {};
+  if (!state.members || !Object.keys(state.members).length) {
+    state.members = {};
+    DEFAULT_MEMBERS.forEach(name => { state.members[uid()] = { name }; });
+  }
+  Object.keys(state.members).forEach(id => {
+    if (!state.reactions[id]) state.reactions[id] = {};
+  });
+  await saveState();
+  render();
+}
+
+async function saveState() {
+  try {
+    await window.storage.set(STORE_KEY, JSON.stringify(state), true);
+  } catch (e) {
+    showToast('Could not save — try again');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function colorFor(name) { return COLORS[name] || 'var(--moss)'; }
+
+function requireUnlock() {
+  if (!unlocked) { showToast('Unlock editing first'); return false; }
+  return true;
+}
+
+async function handleSetPin() {
+  const p1 = document.getElementById('newPin').value.trim();
+  if (!p1 || p1.length < 3) { showToast('Use at least 3 characters'); return; }
+  state.pin = p1;
+  await saveState();
+  unlocked = true;
+  showToast('Owner PIN set — editing unlocked');
+  render();
+}
+
+function handleUnlock() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (val === state.pin) { unlocked = true; showToast('Unlocked'); render(); }
+  else { showToast('Wrong PIN'); }
+}
+
+function handleLock() { unlocked = false; render(); }
+
+function logHike(memberIds, dateStr, km) {
+  if (!requireUnlock()) return;
+  const kmVal = parseFloat(km);
+  if (!kmVal || kmVal <= 0) { showToast('Enter the distance covered'); return; }
+  if (!memberIds || !memberIds.length) { showToast('Select at least one hiker'); return; }
+  const date = dateStr || todayISO();
+  memberIds.forEach(memberId => {
+    state.log.push({ id: uid(), memberId, date, km: kmVal });
+  });
+  saveState();
+  render();
+  showToast(memberIds.length > 1 ? `Hike logged for ${memberIds.length} 🥾` : 'Hike logged 🥾');
+}
+
+function removeLogEntry(entryId) {
+  if (!requireUnlock()) return;
+  state.log = state.log.filter(e => e.id !== entryId);
+  saveState();
+  render();
+}
+
+async function sendReaction(memberId, emoji) {
+  if (!state.reactions[memberId]) state.reactions[memberId] = {};
+  state.reactions[memberId][emoji] = (state.reactions[memberId][emoji] || 0) + 1;
+  await saveState();
+  render();
+}
+
+async function handleSetGoal() {
+  if (!requireUnlock()) return;
+  const val = parseInt(document.getElementById('goalInput').value, 10);
+  if (!val || val < 1) { showToast('Enter a valid goal'); return; }
+  state.goal = val;
+  await saveState();
+  render();
+  showToast('Goal updated');
+}
+
+function getKmTotals() {
+  const totals = {};
+  Object.keys(state.members).forEach(id => totals[id] = 0);
+  state.log.forEach(e => { if (totals[e.memberId] !== undefined) totals[e.memberId] += (e.km || 0); });
+  return totals;
+}
+
+function getHikeCounts() {
+  const counts = {};
+  Object.keys(state.members).forEach(id => counts[id] = 0);
+  state.log.forEach(e => { if (counts[e.memberId] !== undefined) counts[e.memberId]++; });
+  return counts;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function badgeFor(km, goal) {
+  const pct = km / goal;
+  if (km === 0) return 'Not started yet';
+  if (pct >= 1) return '🏆 Trail ready';
+  if (pct >= 0.75) return '⛰️ Almost there';
+  if (pct >= 0.4) return '🥾 Building strength';
+  return '🌱 Just starting';
+}
+
+function fmtKm(km) {
+  return (Math.round(km * 10) / 10).toString();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  document.getElementById('countdownNum').textContent = daysUntil(TRIP_DATE);
+
+  const kmTotals = getKmTotals();
+  const hikeCounts = getHikeCounts();
+  const memberIds = Object.keys(state.members);
+  const goal = state.goal || DEFAULT_GOAL;
+  const maxScale = Math.max(goal, ...Object.values(kmTotals), 1);
+  const orderedIds = memberIds.slice().sort((a, b) => {
+    const ia = DEFAULT_MEMBERS.indexOf(state.members[a].name);
+    const ib = DEFAULT_MEMBERS.indexOf(state.members[b].name);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+
+  const topKm = Math.max(...Object.values(kmTotals));
+  const goalLinePct = Math.min(100, Math.round((goal / maxScale) * 100));
+
+  const chartHTML = `
+    <div class="chart">
+      <div class="chart-row">
+        ${orderedIds.map((id, idx) => {
+          const m = state.members[id];
+          const km = kmTotals[id];
+          const hikes = hikeCounts[id];
+          const heightPct = Math.max(2, Math.round((km / maxScale) * 100));
+          const isLeader = km === topKm && km > 0;
+          const isLast = idx === orderedIds.length - 1;
+          return `
+            <div class="bar-col">
+              <div class="crown">${isLeader ? '👑' : ''}</div>
+              <div class="bar-count">${fmtKm(km)}<span class="bar-unit">km</span></div>
+              <div class="bar-track">
+                <div class="goal-line" style="bottom:${goalLinePct}%;">${isLast ? `<span>Goal ${goal}km</span>` : ''}</div>
+                <div class="bar" style="height:${heightPct}%; background:${colorFor(m.name)};"></div>
+              </div>
+              <div class="bar-label">${escapeHtml(m.name)}</div>
+              <div class="bar-hikes">${hikes} ${hikes === 1 ? 'hike' : 'hikes'}</div>
+              <div class="bar-badge">${badgeFor(km, goal)}</div>
+              <div class="reactions">
+                ${REACTIONS.map(emoji => {
+                  const count = (state.reactions[id] && state.reactions[id][emoji]) || 0;
+                  return `
+                    <button class="reaction-btn" onclick="sendReaction('${id}','${emoji}')">
+                      ${emoji}${count > 0 ? `<span class="reaction-count">${count}</span>` : ''}
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  const quote = QUOTES[Math.floor((Date.now() / 86400000)) % QUOTES.length];
+
+  let lockHTML = '';
+  if (!state.pin) {
+    lockHTML = `
+      <div class="lock-banner"><span>Set an owner PIN so only you can log hikes:</span></div>
+      <div class="row" style="margin-top:10px;">
+        <input type="text" id="newPin" placeholder="Choose a PIN">
+        <button onclick="handleSetPin()">Set PIN</button>
+      </div>`;
+  } else if (!unlocked) {
+    lockHTML = `
+      <div class="lock-banner"><span>🔒 Editing locked — enter PIN to log or change hikes.</span></div>
+      <div class="row" style="margin-top:10px;">
+        <input type="password" id="pinInput" placeholder="PIN" onkeydown="if(event.key==='Enter') handleUnlock()">
+        <button onclick="handleUnlock()">Unlock</button>
+      </div>`;
+  } else {
+    lockHTML = `
+      <div class="lock-banner">
+        <span>🔓 Editing unlocked.</span>
+        <button class="secondary" onclick="handleLock()">Lock again</button>
+      </div>`;
+  }
+
+  const memberCheckboxes = orderedIds.map(id => `
+    <label class="member-check">
+      <input type="checkbox" class="hikeMemberBox" value="${id}" checked>
+      <span>${escapeHtml(state.members[id].name)}</span>
+    </label>
+  `).join('');
+
+  const recentLog = state.log.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+  let logHTML = '';
+  if (!recentLog.length) {
+    logHTML = `<div class="empty">No hikes logged yet — the trail is waiting.</div>`;
+  } else {
+    logHTML = `<div class="log-list">` + recentLog.map(e => {
+      const m = state.members[e.memberId];
+      if (!m) return '';
+      return `
+        <div class="log-entry">
+          <span class="who">${escapeHtml(m.name)}</span>
+          <span class="where">${fmtDate(e.date)}</span>
+          <span class="km">${fmtKm(e.km || 0)} km</span>
+          ${unlocked ? `<button class="icon-btn" title="Delete" onclick="removeLogEntry('${e.id}')">✕</button>` : ''}
+        </div>`;
+    }).join('') + `</div>`;
+  }
+
+  app.innerHTML = `
+    <div class="panel">
+      <h2>Training progress</h2>
+      ${chartHTML}
+      <div class="quote">"${quote}"</div>
+    </div>
+
+    <div class="panel">
+      ${lockHTML}
+    </div>
+
+    ${unlocked ? `
+    <div class="panel">
+      <h2>Log a hike</h2>
+      <div class="check-group">
+        ${memberCheckboxes}
+      </div>
+      <div class="row" style="margin: 4px 0 10px;">
+        <button class="secondary tiny" onclick="setAllChecks(true)">Select all</button>
+        <button class="secondary tiny" onclick="setAllChecks(false)">Clear</button>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="date" id="hikeDate" value="${todayISO()}" min="${state.startDate}" max="${todayISO()}">
+        <input type="number" id="hikeKm" placeholder="Distance covered (km)" min="0.1" step="0.1">
+      </div>
+      <button onclick="handleLogHike()">Log hike for selected</button>
+    </div>
+
+    <div class="panel">
+      <h2>Training goal</h2>
+      <div class="row">
+        <input type="number" id="goalInput" min="1" value="${goal}" placeholder="Total km needed">
+        <button class="secondary" onclick="handleSetGoal()">Update goal</button>
+      </div>
+    </div>` : ''}
+
+    <div class="panel">
+      <h2>Recent hikes</h2>
+      ${logHTML}
+    </div>
+  `;
+}
+
+function handleLogHike() {
+  const memberIds = Array.from(document.querySelectorAll('.hikeMemberBox:checked')).map(el => el.value);
+  const date = document.getElementById('hikeDate').value;
+  const km = document.getElementById('hikeKm').value;
+  logHike(memberIds, date, km);
+}
+
+function setAllChecks(checked) {
+  document.querySelectorAll('.hikeMemberBox').forEach(el => { el.checked = checked; });
+}
+
+loadState();
+</script>
+
+</body>
+</html>
